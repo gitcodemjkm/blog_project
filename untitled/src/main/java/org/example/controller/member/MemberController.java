@@ -32,7 +32,7 @@ public class MemberController {
 
     @GetMapping("/me")
     public MemberResponse me(Principal principal) {
-        return (members.findByEmail(principal.getName()));
+        return toResponse(members.findByEmail(principal.getName()));
     }
 
     private MemberResponse toResponse(Member member) {
