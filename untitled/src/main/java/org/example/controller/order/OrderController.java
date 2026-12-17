@@ -7,6 +7,7 @@ import org.example.dto.order.OrderCreateRequest;
 import org.example.dto.order.OrderResponse;
 import org.example.entity.order.PurchaseOrder;
 import org.example.service.order.OrderService;
+import org.example.service.cart.CartService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,8 +16,17 @@ import org.springframework.web.bind.annotation.*;
 public class OrderController {
     private final OrderService orders;
 
-    public OrderController(OrderService orders) {
+    private final CartService cart;
+
+    public OrderController(OrderService orders, CartService cart) {
         this.orders = orders;
+        this.cart = cart;
+    }
+
+    @PostMapping("/from-cart")
+    @ResponseStatus(HttpStatus.CREATED)
+    public OrderResponse checkout(Principal principal) {
+        return toResponse(cart.checkout(principal.getName()));
     }
 
     @PostMapping
@@ -34,7 +44,7 @@ public class OrderController {
     }
 
     @GetMapping("/{id}")
-    public OrderResponse findOne(Principal principal, @PathVariable long id) {
+    public OrderResponse findOne(Principal principal, @PathVariable("id") long id) {
         return toResponse(orders.findOne(principal.getName(), id));
     }
 
